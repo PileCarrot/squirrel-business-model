@@ -13,16 +13,24 @@ def project_employers(inputs, months, service_cost, bank_cost):
         raise ValueError("Employer activation must be within registered and eligible employees")
     if discount < 0 or discount > min(plan["gbp"] for plan in plans.values()):
         raise ValueError("Employer conversion discount must fit all annual plans")
-    if term <= 0 or pilot["months"] <= 0:
-        raise ValueError("Employer contract terms must be positive")
+    if len(inputs["annual_budget_gbp"]) * 12 != months:
+        raise ValueError("Employer budgets must cover the forecast horizon")
+    if inputs.get("extra_seat_annual_gbp", 0) < 0:
+        raise ValueError("Extra seat price cannot be negative")
+    if term != 12 or not isinstance(pilot["months"], int) or pilot["months"] <= 0:
+        raise ValueError("Annual licences last 12 months and pilot terms must be positive")
     for cohort in inputs["cohorts"]:
         plan = cohort.get("annual_plan")
+        extra = cohort.get("extra_seats", 0)
+        if not isinstance(extra, int) or extra < 0 or (extra and not plan):
+            raise ValueError("Extra seats require an annual plan and a nonnegative integer")
         if (plan is not None and plan not in plans) or cohort["pilot_month"] < 1 or cohort["renewals"] < 0:
             raise ValueError("Employer cohort must specify a valid plan, pilot month and renewal count")
     rows = []
     cumulative_seats = 0
     deferred = 0
     for month in range(1, months + 1):
+        decisions = 0
         starts = Counter()
         active = Counter()
         standard_arr = discounted_arr = cash = seats = 0
@@ -38,19 +46,24 @@ def project_employers(inputs, months, service_cost, bank_cost):
             if first <= month < conversion:
                 active["pilot"] += 1
                 seats += pilot["capacity"]
+            if month == conversion:
+                decisions += 1
             if plan is None:
                 continue
+            extra = cohort.get("extra_seats", 0)
+            capacity = plan["capacity"] + extra
+            annual_price = plan["gbp"] + extra * inputs.get("extra_seat_annual_gbp", 0)
             age = month - conversion
             if age == 0:
                 starts[plan_name] += 1
-                cumulative_seats += max(0, plan["capacity"] - pilot["capacity"])
+                cumulative_seats += max(0, capacity - pilot["capacity"])
             if 0 <= age < term * (1 + cohort["renewals"]):
                 active[plan_name] += 1
-                seats += plan["capacity"]
-                standard_arr += plan["gbp"]
-                discounted_arr += plan["gbp"] - (discount if age < term else 0)
+                seats += capacity
+                standard_arr += annual_price
+                discounted_arr += annual_price - (discount if age < term else 0)
                 if age % term == 0:
-                    cash += plan["gbp"] - (discount if age == 0 else 0)
+                    cash += annual_price - (discount if age == 0 else 0)
         pilot_revenue = active["pilot"] * pilot["gbp"] / pilot["months"]
         licence_revenue = standard_arr / term
         monthly_discount = (standard_arr - discounted_arr) / term
@@ -58,6 +71,7 @@ def project_employers(inputs, months, service_cost, bank_cost):
         deferred += cash - revenue
         employees = seats * active_share
         rows.append(dict(
+            employer_pilots_due_for_conversion=decisions,
             employer_new_pilots=starts["pilot"],
             employer_new_annual_clients=sum(starts.values()) - starts["pilot"],
             employer_active_pilots=active["pilot"],

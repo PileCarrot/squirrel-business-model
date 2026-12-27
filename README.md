@@ -1,27 +1,33 @@
-# POTI 小松鼠 · 商业数学模型
+# Squirrel Away · 36 个月财务模型
 
-英国学生起步、毕业后延续使用的个人财务管理 App。此仓库为 Innovation Management pitch 提供可复算的月度及三年财务草案。金额为 GBP，情景输出取决于假设及所列成本范围。
+[三年预测与情景对照](forecast.md) · [演示稿差异与公式](calculations.md) · [年度 CSV](investor-growth-annual.csv) · [月度 CSV](investor-growth-monthly.csv)
 
-| 文件 | 内容 |
-|---|---|
-| [assumptions.md](assumptions.md) | 证据、状态、历史口径及缺口 |
-| [parameters.json](parameters.json) | 当前输入、待补字段及情景覆盖值 |
-| [model.py](model.py) | Python 月度计算及年度汇总 |
-| [scenarios.md](scenarios.md) | 情景结果与差异 |
-| [calculations.md](calculations.md) | 公式、边界、课程手册与验证说明 |
+英国与欧洲增长情景 `uk_eu_investor_growth` 用于下学期继续建模。金额为英镑，均为课程项目预测。主情景按 SquirrelAway_PDF.pdf 第 17–18 页的价格计算。要复现第 24–25 页的历史财务数字，请在结果中选 `pitch_financials`。采用不同报价的原因见[核对记录](calculations.md)。
 
-使用 Python 3，无第三方依赖。
+## 如何修改
+
+1. 在 [parameters.json](parameters.json) 改动输入。订阅价格在 `product`，通用付费比例在 `growth`，通用预算在 `costs`。其余主情景参数在 `scenarios.uk_eu_investor_growth`。
+2. 运行下列命令。Python 3.10 及以上，无需安装第三方库。
+3. 在 `results/forecast.md` 检查变化。确认假设后运行 `python3 refresh.py`，更新仓库的三份展示文件。历史基准变化时请注明原因并复核回归测试。
 
 ```sh
 python3 model.py
+python3 -m unittest
 ```
 
-运行后生成 `results/monthly.csv` 与 `results/annual.csv`。前者可直接画月收入、部分现金成本和累计差额，后者用于年度汇总。空单元格表示缺少输入。可以用 `--parameters` 指向新的 JSON，用 `--out` 指定输出目录。
+| 想调整的项目 | 改这里 | 自动重算 |
+|---|---|---|
+| 非校园获客 | growth.noncampus_by_market | 非校园累计注册、当月新增、月活和自费人数 |
+| 高校签约 | campus.portfolio、campus.plans | 高校数、覆盖席位、年合同额、确认收入和交付成本 |
+| 雇主合同 | employer.cohorts、pilot、annual_plans | 试点、转化、续约、实收、递延和在服员工 |
+| 优惠券 | vouchers.redeemer_share、orders_per_redeemer | 订单、佣金和按单费用 |
+| 团队与税 | annual_finance | 工资、成本、税务和现金流 |
+| 融资 | fundraising.ask_gbp、allocation | 各项用途、融资后现金、最低余额 |
 
-更新假设时同步记录单位、分母、来源和证据状态，再重跑结果。当前适合展示驱动因素与敏感性。完整成本、融资额与真实留存尚未验证。
+`results/monthly.csv` 和 `results/annual.csv` 包含全部情景。可用 `python3 model.py --parameters my-inputs.json --out trial` 另存实验。旧的 9 个情景只覆盖部分成本，见[历史情景](scenarios.md)。早期资料与参考链接见[假设登记](assumptions.md)及 [Plum 对标](plum-benchmark.md)。
 
-## 最新融资规划情景
+## 读表提醒
 
-融资规划版使用 `uk_eu_investor_growth`，含个人订阅、高校授权、商家与银行收入，以及英国雇主的付费试点和年度授权。可直接下载本次的[月度快照](investor-growth-monthly.csv)及[年度快照](investor-growth-annual.csv)。重跑模型即可对照全部情景。定价、来源、排期与预算见[企业预测假设](assumptions.md#雇主财务健康业务)。企业预收、递延收入、计提与实付公司税、资金缺口及 ROI 分列。
-
-`uk_campus_expansion` 与 `uk_campus_licensing` 保留作历史对照。当前口径见 [POTI 财务核对表](https://docs.google.com/spreadsheets/d/1K1Zop2Rb4Rna9Woqd7Wnvmsa0LfNmP0upHOTvFkPrfE/edit) 的「三年收支」「逐项核对」「企业业务」及「工资税费与补贴」。
+- 使用 `operating_profit_gbp` 查看税前利润，使用 `after_tax_result_gbp` 查看税后利润。`partial_net_gbp` 尚未扣除人员等支出。
+- 使用 `cash_balance_gbp` 查看融资前现金，使用 `cash_with_ask_gbp` 查看假设融资到账后的现金。企业回款包含尚未履约的金额。
+- 下载目标、注册、月活和自费人数分别列示。模型尚未验证跨渠道用户重叠、转化率、续约率、跨境成本和机构回款周期。
