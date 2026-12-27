@@ -370,16 +370,6 @@
     },
     "uk_eu_investor_growth": {
       "growth": {
-        "year_end_registered": [
-          24590.909090909092,
-          81900,
-          238200
-        ],
-        "year_end_mau": [
-          5000,
-          15000,
-          65000
-        ],
         "activation_rate": 0.55,
         "monthly_active_churn": 0.1,
         "registration_weights": [
@@ -395,6 +385,24 @@
           1.4,
           1.1,
           0.9
+        ],
+        "monthly_paid_churn": 0.08,
+        "noncampus_by_market": {
+          "uk": [
+            24590.909090909092,
+            81900,
+            159400
+          ],
+          "eu": [
+            0,
+            0,
+            78800
+          ]
+        },
+        "noncampus_mau_reference": [
+          5000,
+          15000,
+          65000
         ]
       },
       "costs": {
@@ -411,6 +419,11 @@
           4047,
           3707,
           3987
+        ],
+        "annual_other_cash_gbp": [
+          0,
+          0,
+          0
         ]
       },
       "bank_referrals": {
@@ -428,11 +441,12 @@
       "paid_user_month_cost_proxy_gbp": null,
       "vouchers": {
         "start_month": 10,
-        "approved_orders_per_mau": 0.175,
         "average_order_gbp": 10,
         "net_commission_share": 0.04,
         "cost_per_order_gbp": 0.03,
-        "monthly_ops_gbp": 50
+        "monthly_ops_gbp": 50,
+        "redeemer_share": 0.05,
+        "orders_per_redeemer": 3.5
       },
       "savings": {
         "start_month": 16,
@@ -448,46 +462,50 @@
           13,
           25
         ],
-        "live_schools": [
-          3,
-          8,
-          14
-        ],
         "annual_ops_per_school_gbp": 1500,
         "setup_per_new_school_gbp": 1000,
-        "annual_contract_value_gbp": [
-          24000,
-          81000,
-          288000
-        ],
-        "eligible_students": [
-          3000,
-          27000,
-          206000
-        ],
         "first_year_registration_share": 0.3,
-        "average_mau_share": 0.1
-      },
-      "registration_targets_by_market": {
-        "uk_noncampus": [
-          24590.909090909092,
-          81900,
-          159400
-        ],
-        "eu_noncampus": [
-          0,
-          0,
-          78800
-        ],
-        "uk_campus": [
-          409.0909090909091,
-          8100,
-          60600
-        ],
-        "eu_campus": [
-          0,
-          0,
-          1200
+        "average_mau_share": 0.1,
+        "plans": {
+          "pilot": {
+            "capacity": 1000,
+            "gbp": 8000
+          },
+          "small": {
+            "capacity": 5000,
+            "gbp": 8000
+          },
+          "standard": {
+            "capacity": 10000,
+            "gbp": 15000
+          },
+          "medium": {
+            "capacity": 20000,
+            "gbp": 25000
+          },
+          "large": {
+            "capacity": 30000,
+            "gbp": 35000
+          },
+          "xl": {
+            "capacity": 40000,
+            "gbp": 45000
+          }
+        },
+        "portfolio": [
+          {
+            "pilot": 3
+          },
+          {
+            "pilot": 7,
+            "medium": 1
+          },
+          {
+            "pilot": 6,
+            "medium": 5,
+            "large": 2,
+            "xl": 1
+          }
         ]
       },
       "annual_finance": {
@@ -538,7 +556,7 @@
       "employer": {
         "pilot": {
           "capacity": 250,
-          "gbp": 1500,
+          "gbp": 900,
           "months": 3
         },
         "annual_plans": {
@@ -548,14 +566,13 @@
           },
           "Growth": {
             "capacity": 1000,
-            "gbp": 9000
+            "gbp": 9750
           },
           "Enterprise": {
             "capacity": 5000,
-            "gbp": 20000
+            "gbp": 36000
           }
         },
-        "custom_plan": "Negotiated over 5,000 employees",
         "licence_months": 12,
         "conversion_discount_gbp": 500,
         "registration_share": 0.3,
@@ -658,32 +675,36 @@
             "contracts_privacy": 1500
           }
         ],
-        "roadmap": [
-          [
-            15,
-            "Start employer outreach"
-          ],
-          [
-            18,
-            "Launch paid employer pilots"
-          ],
-          [
-            21,
-            "Sign first annual employer client"
-          ],
-          [
-            24,
-            "Reach 3 pilot employers and 2 annual clients"
-          ],
-          [
-            25,
-            "Launch UK employer programme"
-          ],
-          [
-            36,
-            "Reach 10 annual employer clients"
-          ]
-        ]
+        "extra_seat_annual_gbp": 7
+      },
+      "fundraising": {
+        "ask_gbp": 100000,
+        "runway_target_months": 20,
+        "allocation": {
+          "safety_buffer": 0.4,
+          "campus_pilots": 0.25,
+          "growth": 0.15,
+          "product_and_banking": 0.15,
+          "compliance": 0.05
+        }
+      },
+      "roadmap_targets": {
+        "downloads": [
+          30000,
+          70000,
+          300000
+        ],
+        "schools": [
+          1,
+          8,
+          14
+        ],
+        "employers": [
+          0,
+          3,
+          10
+        ],
+        "year_one_active": 9000
       }
     }
   },
@@ -702,5 +723,21 @@
     "impressions_per_daily_active_user": null,
     "fill_rate": null,
     "net_cpm_gbp": null
+  },
+  "comparisons": {
+    "pitch_financials": {
+      "pilot_gbp": 1500,
+      "growth_gbp": 9000,
+      "enterprise_gbp": 20000
+    },
+    "roadmap_one_school": {
+      "use_roadmap_pilots": true
+    },
+    "no_employers": {
+      "exclude_employers": true
+    },
+    "no_conversion_discount": {
+      "discount_gbp": 0
+    }
   }
 }
